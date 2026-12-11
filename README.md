@@ -97,7 +97,7 @@ Let's go through these lines one-by-one:
  4. We set the `DJANGO_SETTINGS_MODULE` environment variable so that Django knows where to find its settings. This is necessary for any `django-admin` commands to work.
  5. *Optional:* If you are using Celery, setting the `CELERY_APP` environment variable lets Celery know what app instance to use (i.e. you don't have to provide [`--app`](http://docs.celeryproject.org/en/latest/reference/celery.bin.celery.html#cmdoption-celery-a)).
  6. *Optional:* If you need to run any build-time tasks, such as collecting static assets, now's the time to do that.
- 7. We set the container command (`CMD`) to a list of arguments that will be passed to `gunicorn`. We need to provide Gunicorn with the [`APP_MODULE`](http://docs.gunicorn.org/en/stable/run.html?highlight=app_module#gunicorn), so that it knows which WSGI app to run.*
+ 7. We set the container command (`CMD`) to a list of arguments that will be passed to `gunicorn`. We need to provide Gunicorn with the [`APP_MODULE`](https://gunicorn.org/run/?highlight=app_module#gunicorn), so that it knows which WSGI app to run.*
 
 > Note that previously the way to do point 5 was to set the `APP_MODULE` environment variable. That still works, but is no longer the recommended way and is deprecated.
 
@@ -142,9 +142,9 @@ Or at runtime:
 ```
 Arguments specified via the CLI (i.e. `CMD`) will take precedence over arguments specified via this environment variable.
 
-See all the settings available for Gunicorn [here](http://docs.gunicorn.org/en/latest/settings.html). A common setting is the number of Gunicorn workers which can be set with the `WEB_CONCURRENCY` environment variable.
+See all the settings available for Gunicorn [here](https://gunicorn.org/reference/settings/). A common setting is the number of Gunicorn workers which can be set with the `WEB_CONCURRENCY` environment variable.
 
-Gunicorn can also be configured using a [configuration file](http://docs.gunicorn.org/en/latest/configure.html#configuration-file). We **do not recommend** this because django-bootstrap already uses a config file to set [some basic options for Gunicorn](#gunicorn). Note that the config file has the _lowest_ precedence of all the configuration methods so any option specified through either the CLI or the environment variable will override the same option in the config file.
+Gunicorn can also be configured using a [configuration file](https://gunicorn.org/configure/#configuration-file). We **do not recommend** this because django-bootstrap already uses a config file to set [some basic options for Gunicorn](#gunicorn). Note that the config file has the _lowest_ precedence of all the configuration methods so any option specified through either the CLI or the environment variable will override the same option in the config file.
 
 Gunicorn in this image is essentially hard-coded to use a config file at `/etc/gunicorn/config.py`. If you _must_ use your own config file, you could overwrite that file.
 
@@ -288,7 +288,7 @@ Note that multiprocess mode requires that metrics are temporarily written to dis
 django-bootstrap has been used in production at [Praekelt.org](https://www.praekelt.org) for several years now for thousands of containers serving millions of users around the world. django-bootstrap was designed to encapsulate many of our best practices for deploying production-ready Django.
 
 That said, care should be taken in configuring containers at runtime with the appropriate settings. Here are a few points to check on:
-* If using Gunicorn's default synchronous workers, you should set the `WEB_CONCURRENCY` environment variable to some number greater than 1 (the default). Gunicorn has some [recommendations](http://docs.gunicorn.org/en/latest/design.html#how-many-workers).
+* If using Gunicorn's default synchronous workers, you should set the `WEB_CONCURRENCY` environment variable to some number greater than 1 (the default). Gunicorn has some [recommendations](https://gunicorn.org/design/#how-many-workers).
 * Consider mounting the `/run` directory as a `tmpfs` volume. This can help improve performance consistency due to [the way Gunicorn handles signaling](http://docs.gunicorn.org/en/latest/faq.html#blocking-os-fchmod) between workers.
 
 ## Frequently asked questions
@@ -309,7 +309,7 @@ Generally a single image based on django-bootstrap takes on the role of running 
 The primary reason Nginx is necessary is that a key part of Gunicorn's design relies on a proxy to buffer incoming requests. This design goes back to the original [design of Unicorn for Ruby](https://bogomips.org/unicorn/DESIGN.html):
 > [...] neither keepalive nor pipelining are supported. These aren't needed since Unicorn is only designed to serve fast, low-latency clients directly. Do one thing, do it well; let nginx handle slow clients.
 
-You can also read about this in [Gunicorn's design documentation](http://docs.gunicorn.org/en/latest/design.html). So, when using Gunicorn (with the default "sync workers"), it's critical that a buffering proxy (such as Nginx) is used.
+You can also read about this in [Gunicorn's design documentation](https://gunicorn.org/design/). So, when using Gunicorn (with the default "sync workers"), it's critical that a buffering proxy (such as Nginx) is used.
 
 In addition to this reason, Nginx is used to perform the following functions:
 * Serves static files for Django which it can do very efficiently, rather than requiring Python code to do so.
@@ -324,7 +324,7 @@ WhiteNoise is not typically used in conjunction with a static file-serving rever
 WhiteNoise does not solve the problem of buffering requests for Gunicorn's workers.
 
 ### What about Gunicorn's async workers?
-Gunicorn does provide various implementations of asynchronous workers. See [Choosing a Worker Type](http://docs.gunicorn.org/en/latest/design.html#choosing-a-worker-type). These asynchronous workers can work well with django-bootstrap.
+Gunicorn does provide various implementations of asynchronous workers. See [Choosing a Worker Type](https://gunicorn.org/design/). These asynchronous workers can work well with django-bootstrap.
 
 When using async workers, it could be more practical to use WhiteNoise without Nginx, but that is beyond the scope of this project.
 
@@ -347,7 +347,7 @@ This is a direction we want to take the project, but currently our infrastructur
 Gunicorn is run with some basic configuration using the [config file](gunicorn/config.py) at `/etc/gunicorn/config.py`:
 * Listens on a Unix socket at `/run/gunicorn/gunicorn.sock`
 * Places a PID file at `/run/gunicorn/gunicorn.pid`
-* [Worker temporary files](http://docs.gunicorn.org/en/latest/settings.html#worker-tmp-dir) are placed in `/run/gunicorn`
+* [Worker temporary files](https://gunicorn.org/reference/settings/#worker_tmp_dir) are placed in `/run/gunicorn`
 * Access logs can be logged to stderr by setting the `GUNICORN_ACCESS_LOGS` environment variable to a non-empty value.
 
 ### Nginx
